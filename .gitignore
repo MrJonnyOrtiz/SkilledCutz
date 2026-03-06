@@ -1,0 +1,12 @@
+# Environment
+.env
+
+# Build output
+site-min/
+.aws-sam/
+
+# OS
+.DS_Store
+
+# Logs
+*.log

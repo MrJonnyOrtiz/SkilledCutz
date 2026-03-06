@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+   <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+      <title>Skilled Cutz Barbers – NYC Barbershop</title>
+
+      <meta
+         name="description"
+         content="Skilled Cutz Barbers is a NYC barbershop specializing in fades, beard trims, shape ups, hot towel shaves, scissor cuts, and buzz cuts."
+      />
+      <meta
+         name="keywords"
+         content="Skilled Cutz Barbers, NYC barbershop, barber shop, fades, beard trims, hot towel shave, shape ups, scissor cuts, Chelsea barber, New York barber"
+      />
+      <meta
+         property="og:title"
+         content="Skilled Cutz Barbers – NYC Barbershop"
+      />
+      <meta
+         property="og:description"
+         content="Sharp Cuts. Clean Fades. Classic Style. NYC barbershop specializing in fades and beard trims."
+      />
+      <meta property="og:image" content="./images/danny.webp" />
+      <meta property="og:type" content="website" />
+      <meta
+         property="og:url"
+         content="https://skilled-cutz-barbers.square.site/"
+      />
+      <meta property="og:site_name" content="Skilled Cutz Barbers" />
+
+      <!-- Cross-Origin Policies -->
+      <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin" />
+      <meta http-equiv="Cross-Origin-Embedder-Policy" content="require-corp" />
+      <meta http-equiv="Cross-Origin-Resource-Policy" content="same-origin" />
+
+      <link rel="canonical" href="https://skilled-cutz-barbers.square.site/" />
+
+      <link
+         rel="preload"
+         as="image"
+         href="./images/danny.webp"
+         type="image/webp"
+      />
+      <link
+         rel="preload"
+         as="image"
+         href="./images/logo.webp"
+         type="image/webp"
+      />
+
+      <!-- Font Awesome (locally hosted) -->
+      <link rel="stylesheet" href="./fonts/fontawesome/css/all.min.css" />
+
+      <!-- Material Symbols -->
+      <link
+         rel="preload"
+         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded"
+         as="style"
+         onload="this.onload=null;this.rel='stylesheet'"
+      />
+      <noscript>
+         <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded"
+         />
+      </noscript>
+
+      <!-- Google Fonts: Playfair Display and Quicksand -->
+      <link
+         rel="preload"
+         href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Quicksand:wght@400;600&display=swap"
+         as="style"
+         onload="this.onload=null;this.rel='stylesheet'"
+      />
+      <noscript>
+         <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Quicksand:wght@400;600&display=swap"
+         />
+      </noscript>
+
+      <link rel="icon" href="./images/favicon.ico" />
+      <link rel="stylesheet" href="styles.css" />
+
+      <!-- Leaflet CSS -->
+      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+         crossorigin="" />
+
+      <!-- Leaflet JS -->
+      <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" 
+         crossorigin=""></script>
+
+      <script type="application/ld+json">
+         {
+            "@context": "https://schema.org",
+            "@type": "HairSalon",
+            "name": "Skilled Cutz Barbers",
+            "image": "https://skilled-cutz-barbers.square.site/images/danny.webp",
+            "address": {
+               "@type": "PostalAddress",
+               "streetAddress": "37 7th Ave",
+               "addressLocality": "New York",
+               "addressRegion": "NY",
+               "postalCode": "10011"
+            },
+            "url": "https://skilled-cutz-barbers.square.site",
+            "priceRange": "$$",
+            "telephone": "+1-347-459-6877",
+            "email": "skilledcutzbarbers@gmail.com",
+            "openingHoursSpecification": [
+               {
+                  "@type": "OpeningHoursSpecification",
+                  "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+                  "opens": "08:40",
+                  "closes": "19:00"
+               },
+               {
+                  "@type": "OpeningHoursSpecification",
+                  "dayOfWeek": "Saturday",
+                  "opens": "08:40",
+                  "closes": "18:00"
+               },
+               {
+                  "@type": "OpeningHoursSpecification",
+                  "dayOfWeek": "Sunday",
+                  "opens": "09:40",
+                  "closes": "18:00"
+               }
+            ],
+         }
+      </script>
+
+      <!-- TODO: Fathom - beautiful, simple website analytics -->
+      <script
+         src="https://cdn.usefathom.com/script.js"
+         data-site="REEGNHZT"
+         defer
+      ></script>
+      <!-- / Fathom -->
+   </head>
+   <body id="home">
+      <nav>
+         <div class="container nav-header">
+            <a href="#home" class="nav-brand">
+               <img
+                  src="./images/logo.webp"
+                  alt="Skilled Cutz Barbers Logo"
+                  class="nav-logo"
+               />
+               <span class="nav-text">Skilled Cutz Barbers</span>
+            </a>
+
+            <div class="nav-links" id="nav-menu">
+               <a href="#services"
+                  ><i class="fa-solid fa-scissors"></i> Services</a
+               >
+               <a href="#location"
+                  ><i class="fa-solid fa-location-dot"></i> Location</a
+               >
+               <a href="#about"
+                  ><i class="fa-solid fa-circle-info"></i> About</a
+               >
+               <a
+                  href="https://skilled-cutz-barbers.square.site/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="nav-book-btn"
+                  onClick="fathom.trackEvent('NAV_BOOK_CLICK');"
+                  aria-label="Book Appointment"
+               >
+                  <i class="fa-solid fa-calendar-check"></i> Book Now!
+               </a>
+               <button id="darkModeToggle" class="icon-btn">
+                  <span class="material-symbols-rounded">dark_mode</span>
+               </button>
+            </div>
+
+            <button
+               class="hamburger"
+               aria-label="Toggle navigation"
+               aria-expanded="false"
+            >
+               <span class="bar"></span>
+               <span class="bar"></span>
+               <span class="bar"></span>
+            </button>
+         </div>
+      </nav>
+
+      <main>
+         <header class="hero" id="home">
+            <div class="container hero-grid">
+               <div class="hero-text">
+                  <h1>
+                     Sharp Cuts. Clean Fades.
+                     <span class="text-gradient">Classic Style.</span>
+                  </h1>
+                  <h2>
+                     NYC barbershop specializing in fades, beard trims, shape
+                     ups, and hot towel shaves.
+                  </h2>
+                  <a
+                     href="#services"
+                     class="cta-button"
+                     onClick="fathom.trackEvent('HERO_SERVICES_CLICK');"
+                     ><i class="fa-solid fa-scissors"></i> View Services</a
+                  >
+               </div>
+               <div class="hero-image-box">
+                  <img
+                     src="./images/danny.webp"
+                     alt="Skilled Cutz Barbers Shop"
+                     class="hero-img"
+                  />
+               </div>
+            </div>
+         </header>
+
+         <section id="services" class="container">
+            <h2 class="category-title">Our Services</h2>
+            <div class="menu-sections"></div>
+            <div class="booking-banner">
+               <a
+                  href="https://skilled-cutz-barbers.square.site/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="booking-cta"
+                  onClick="fathom.trackEvent('SERVICES_BOOK_CLICK');"
+               >
+                  <i class="fa-solid fa-calendar-check"></i> Book Your
+                  Appointment
+               </a>
+            </div>
+         </section>
+
+         <section id="location" class="container">
+            <h2 class="category-title">Location & Hours</h2>
+            <div id="location-list"></div>
+            <h3>
+               <span>
+                  <a
+                     href="https://www.instagram.com/skilledcutzbarbers/"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     aria-label="Instagram"
+                     title="Follow us on Instagram"
+                     onClick="fathom.trackEvent(`MAIN_SOCIAL_INSTAGRAM_CLICK`);"
+                  >
+                     <i class="fa-brands fa-instagram"></i> Follow us!
+                  </a>
+               </span>
+            </h3>
+         </section>
+
+         <section id="about" class="container">
+            <h2 class="category-title">About Us</h2>
+            <p class="text-narrow">
+               Skilled Cutz Barbers is your destination for precision cuts and
+               classic grooming in the heart of NYC. We specialize in modern
+               fades, clean beard trims, and timeless barbering techniques.
+            </p>
+            <p class="text-narrow">
+               Our experienced barbers bring skill, attention to detail, and a
+               passion for the craft to every service. Whether you need a fresh
+               fade, a hot towel shave, or a classic scissor cut, we've got you
+               covered.
+            </p>
+            <p class="text-narrow">
+               <strong>Giving Back:</strong> We proudly support
+               <a
+                  href="https://www.hairweshare.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Hair We Share</a
+               >, a non-profit organization that provides free wigs to children
+               and young adults facing medical hair loss. When you get your
+               haircut with us, you're helping make a difference in a child's
+               life.
+            </p>
+         </section>
+
+         <footer class="container" id="footer">
+            <div>
+               <p class="copyright">
+                  &copy; 2025 Skilled Cutz Barbers. All rights reserved.
+               </p>
+
+               <div class="social-icons">
+                  <a
+                     href="https://www.instagram.com/skilledcutzbarbers/"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     aria-label="Instagram"
+                     title="Follow us on Instagram"
+                     onClick="fathom.trackEvent(`FOOTER_SOCIAL_INSTAGRAM_CLICK`);"
+                  >
+                     <i class="fa-brands fa-instagram"></i>
+                  </a>
+               </div>
+
+               <p>
+                  Powered by
+                  <a
+                     href="https://cloudrealmllc.com"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     aria-label="CloudRealm LLC"
+                     title="CloudRealm LLC"
+                     onClick="fathom.trackEvent(`FOOTER_CLOUDREALM_CLICK`);"
+                  >
+                     CloudRealm</a
+                  >
+               </p>
+            </div>
+         </footer>
+      </main>
+
+      <template id="menu-template">
+         <div class="menu-card">
+            <img src="" alt="" />
+            <div class="card-content" style="padding: 1.25rem;">
+               <h3></h3>
+               <p></p>
+               <div class="card-footer"></div>
+            </div>
+         </div>
+      </template>
+
+      <script src="script.js"></script>
+   </body>
+</html>

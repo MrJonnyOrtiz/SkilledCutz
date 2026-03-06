@@ -1,0 +1,172 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Hosted zone (after getting domain name), ACM cert (manually), OAI, S3 static site (StaticResourcesBucket) and policy, Cloudfront distribution, hosted zone record sets
+
+Parameters:
+   DomainName:
+      Type: String
+      Default: sazonmnm.com
+
+   HostedZoneId:
+      Type: String
+      Default: Z08696393961X54UOQ0Y1
+
+   CertificateArn:
+      Type: String
+      Description: ACM cert ARN for the domain
+
+Resources:
+   # NOTE: declaring a certificate doesn't work if nameservers on transferred, registered domains aren't updated, for this site, manually created it, then added the arn to .env
+   # Certificate:
+   #    Type: AWS::CertificateManager::Certificate
+   #    Properties:
+   #       DomainName: !Ref DomainName
+   #       SubjectAlternativeNames:
+   #          - !Ref DomainName
+   #          - !Sub www.${DomainName}
+   #       DomainValidationOptions:
+   #          - DomainName: !Ref DomainName
+   #            HostedZoneId: !Ref HostedZoneId
+   #          - DomainName: !Sub www.${DomainName}
+   #            HostedZoneId: !Ref HostedZoneId
+   #       ValidationMethod: DNS
+
+   SecurityHeadersPolicy:
+      Type: AWS::CloudFront::ResponseHeadersPolicy
+      Properties:
+         ResponseHeadersPolicyConfig:
+            Name: !Sub "${AWS::StackName}-security-headers"
+            SecurityHeadersConfig:
+               ContentSecurityPolicy:
+                  Override: true
+                  ContentSecurityPolicy: "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.usefathom.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' https://unsplash.com https://cdn.usefathom.com data:; connect-src 'self' https://cdn.usefathom.com; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests;"
+               StrictTransportSecurity:
+                  Override: true
+                  AccessControlMaxAgeSec: 63072000
+                  IncludeSubdomains: true
+                  Preload: true
+               ContentTypeOptions:
+                  Override: true
+               FrameOptions:
+                  Override: true
+                  FrameOption: DENY
+               ReferrerPolicy:
+                  Override: true
+                  ReferrerPolicy: strict-origin-when-cross-origin
+               XSSProtection:
+                  Override: true
+                  Protection: true
+                  ModeBlock: true
+            CustomHeadersConfig:
+               Items:
+                  - Header: Cross-Origin-Opener-Policy
+                    Override: true
+                    Value: same-origin
+                  - Header: Set-Cookie
+                    Override: true
+                    Value: "Secure; SameSite=Strict"
+
+   OriginAccessIdentity:
+      Type: AWS::CloudFront::CloudFrontOriginAccessIdentity
+      Properties:
+         CloudFrontOriginAccessIdentityConfig:
+            Comment: !Sub ${AWS::StackName}-s3-origin-oai
+
+   SiteBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+         BucketName: !Ref DomainName
+         BucketEncryption:
+            ServerSideEncryptionConfiguration:
+               - ServerSideEncryptionByDefault:
+                    SSEAlgorithm: AES256
+         PublicAccessBlockConfiguration:
+            BlockPublicAcls: true
+            BlockPublicPolicy: true
+            IgnorePublicAcls: true
+            RestrictPublicBuckets: true
+
+   BucketPolicy:
+      Type: AWS::S3::BucketPolicy
+      Properties:
+         Bucket: !Ref SiteBucket
+         PolicyDocument:
+            Statement:
+               - Effect: Allow
+                 Principal:
+                    AWS: !Sub arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity ${OriginAccessIdentity}
+                 Action: s3:GetObject
+                 Resource: !Sub arn:aws:s3:::${DomainName}/*
+
+   CloudFrontDistribution:
+      Type: AWS::CloudFront::Distribution
+      Properties:
+         DistributionConfig:
+            Enabled: true
+            Aliases:
+               - !Ref DomainName
+               - !Sub www.${DomainName}
+            DefaultRootObject: index.html
+            Origins:
+               - DomainName: !GetAtt SiteBucket.RegionalDomainName
+                 Id: S3Origin
+                 S3OriginConfig:
+                    OriginAccessIdentity: !Sub origin-access-identity/cloudfront/${OriginAccessIdentity}
+            DefaultCacheBehavior:
+               AllowedMethods: [DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT]
+               TargetOriginId: S3Origin
+               ViewerProtocolPolicy: redirect-to-https
+               ForwardedValues:
+                  QueryString: false
+                  Cookies:
+                     Forward: none
+               ResponseHeadersPolicyId: !Ref SecurityHeadersPolicy
+            PriceClass: PriceClass_100
+            ViewerCertificate:
+               AcmCertificateArn: !Ref CertificateArn
+               SslSupportMethod: sni-only
+
+   HostedZoneRecordSetGroup:
+      Type: AWS::Route53::RecordSetGroup
+      Properties:
+         HostedZoneId: !Ref HostedZoneId
+         RecordSets:
+            - Name: !Ref DomainName
+              Type: A
+              AliasTarget:
+                 # NOTE: SINCE USING CLOUDFRONT, DO NOT CHANGE HostedZoneID
+                 HostedZoneId: Z2FDTNDATAQYW2
+                 DNSName: !GetAtt
+                    - CloudFrontDistribution
+                    - DomainName
+            - Name: !Sub www.${DomainName}
+              Type: A
+              AliasTarget:
+                 # NOTE: SINCE USING CLOUDFRONT, DO NOT CHANGE HostedZoneID
+                 HostedZoneId: Z2FDTNDATAQYW2
+                 DNSName: !GetAtt
+                    - CloudFrontDistribution
+                    - DomainName
+            - Name: !Ref DomainName
+              Type: AAAA
+              AliasTarget:
+                 # NOTE: SINCE USING CLOUDFRONT, DO NOT CHANGE HostedZoneID
+                 HostedZoneId: Z2FDTNDATAQYW2
+                 DNSName: !GetAtt
+                    - CloudFrontDistribution
+                    - DomainName
+            - Name: !Sub www.${DomainName}
+              Type: AAAA
+              AliasTarget:
+                 # NOTE: SINCE USING CLOUDFRONT, DO NOT CHANGE HostedZoneID
+                 HostedZoneId: Z2FDTNDATAQYW2
+                 DNSName: !GetAtt
+                    - CloudFrontDistribution
+                    - DomainName
+
+Outputs:
+   WebsiteURL:
+      Value: !Sub "https://${DomainName}"
+      Description: CloudFront Distribution Domain
+   CloudFrontDistributionId:
+      Value: !Ref CloudFrontDistribution
+      Description: CloudFront Distribution ID
