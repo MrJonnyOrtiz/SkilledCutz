@@ -1,51 +1,84 @@
-# Skilled Cutz Barbers Site
+# Skilled Cutz Barbers Website
 
-This is a site for the Skilled Cutz Barbers barber shop, built as a one-page responsive static site using HTML, CSS, and a serverless AWS architecture. It includes a custom favicon, social sharing metadata (`og:image`), and a mobile-first navigation design.
+A modern, responsive barbershop website built with vanilla HTML, CSS, and JavaScript. Features a Leaflet map integration, scroll spy navigation, and serverless AWS deployment.
 
----
+## 🌐 Live Demo
 
-## 🌐 Project Structure
+https://d1p5qhdf1e76qm.cloudfront.net
 
-site/
-├── index.html # Main landing page
-├── styles.css # Centralized style definitions
-├── favicon.ico # Custom site icon
-├── sazon-og-image.jpg # Social preview image
-├── _.jpg, _.webp # Menu and brand images
+## ✨ Features
 
----
+- **Responsive Design** - Mobile-first approach with dark/light mode toggle
+- **Interactive Map** - Leaflet integration with clickable marker for directions
+- **Scroll Spy Navigation** - Active nav links highlight based on scroll position
+- **Service Listings** - 6 barber services with durations
+- **Location & Hours** - Complete contact info and business hours
+- **Social Integration** - Instagram and Square booking links
+- **Accessibility** - WCAG-compliant color contrast and semantic HTML
 
-## 🚀 Deployment Workflow (Production Deployment)
+## 🛠️ Tech Stack
+
+- HTML5, CSS3, JavaScript (ES6+)
+- [Leaflet.js](https://leafletjs.com/) for maps
+- [Font Awesome](https://fontawesome.com/) for icons
+- [Google Fonts](https://fonts.google.com/) (Playfair Display, Quicksand)
+- AWS CloudFront + S3 for hosting
+
+## 🚀 Deployment
 
 ### Prerequisites
 
-Ensure the following tools are installed and configured:
-
 - [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-- [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html)
-- [`html-minifier-terser`](https://www.npmjs.com/package/html-minifier-terser) and [`csso-cli`](https://www.npmjs.com/package/csso-cli) via `npm`:
-   ```bash
-   npm install -g html-minifier-terser csso-cli
-   ```
+- [html-minifier-terser](https://www.npmjs.com/package/html-minifier-terser)
+- [csso-cli](https://www.npmjs.com/package/csso-cli)
+- [terser](https://www.npmjs.com/package/terser)
 
-For website content changes, run `./update-content.sh`. NOT YET WORKING
-This script will:
-• Minify index.html and styles.css
-• Copy all assets into a site-min folder
-• Sync minified assets to the S3 bucket
+```bash
+npm install -g html-minifier-terser csso-cli terser
+```
 
-For template.yaml changes, run `./deploy-site.sh`.
-This script will:
-• Minify index.html and styles.css
-• Copy all assets into a site-min folder
-• Deploy your SAM stack with template.yaml
-• Sync minified assets to the S3 bucket
-• Output the CloudFront distribution URL
+### Deploy to CloudFront
 
-After deployment, your site will be live at https://sazonmnm.com (and https://www.sazonmnm.com) using a fully managed CloudFront distribution, validated ACM certificate, and Route 53 DNS.
+```bash
+./deploy-demo.sh
+```
 
-This deployment template provisions everything for a custom domain automatically, including the ACM certificate, Route 53 records, CloudFront distribution, and S3 bucket.
+This script:
+1. Minifies HTML, CSS, and JavaScript
+2. Deploys CloudFormation stack (S3 + CloudFront)
+3. Syncs assets to S3
+4. Invalidates CloudFront cache
+5. Outputs the live URL
 
-To delete this stack `sam delete --stack-name SazonSite`
+### Clean Up
 
-Crafted by CloudRealm LLC for Skilled Cutz Barbers.
+```bash
+aws cloudformation delete-stack --stack-name SkilledCutzDemo
+```
+
+## 📁 Project Structure
+
+```
+.
+├── site/
+│   ├── fonts/fontawesome/     # Icon fonts
+│   ├── images/                # Logo, favicon, photos
+│   ├── index.html             # Main HTML
+│   ├── styles.css             # Styles with CSS variables
+│   └── script.js              # Vanilla JS (no frameworks)
+├── deploy-demo.sh             # Deployment script
+├── template-demo.yaml         # CloudFormation template
+├── template.yaml              # Custom domain template
+└── .env.example               # Environment variables template
+```
+
+## 🎨 Design
+
+- **Colors**: Black (#171415), White (#FAFAFA), Gold (#d4af37)
+- **Fonts**: Playfair Display (headings), Quicksand (body)
+- **Dark nav bar** in both light and dark modes
+- **Gold accents** for links and highlights (WCAG AAA compliant)
+
+## 📝 License
+
+Crafted by [CloudRealm LLC](https://cloudrealmllc.com) for Skilled Cutz Barbers.
