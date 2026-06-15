@@ -1,357 +1,144 @@
 (() => {
    document.addEventListener("DOMContentLoaded", () => {
+      const C = window.CONFIG || CONFIG;
+
       // === DOM ELEMENTS ===
-      const elements = {
+      const el = {
          hamburger: document.querySelector(".hamburger"),
          navLinks: document.querySelector(".nav-links"),
-         navLogoLink: document.querySelector(".nav-logo-link"),
          darkModeToggle: document.getElementById("darkModeToggle"),
          menuSections: document.querySelector(".menu-sections"),
-         menuTemplate: document.getElementById("menu-template"),
          locationList: document.getElementById("location-list"),
          copyrightP: document.querySelector(".copyright"),
+         stickyMobileCta: document.getElementById("stickyMobileCta"),
+         galleryGrid: document.querySelector(".gallery-grid"),
+         credGrid: document.querySelector(".credibility-grid"),
+         aboutSection: document.querySelector("#about .about-content"),
       };
 
-      if (!elements.hamburger || !elements.navLinks) return;
+      if (!el.hamburger || !el.navLinks) return;
 
-      // === DATA ===
-      const data = {
-         menuData: [
-            {
-               category: "Services",
-               items: [
-                  {
-                     title: "Haircut",
-                     description:
-                        "Professional haircut tailored to your style.",
-                     footer: "20 mins",
-                  },
-                  {
-                     title: "Shape up",
-                     description:
-                        "Clean edge-up and line work for a sharp look.",
-                     footer: "20 mins",
-                  },
-                  {
-                     title: "Shave",
-                     description:
-                        "Classic hot towel shave for a smooth finish.",
-                     footer: "20 mins",
-                  },
-                  {
-                     title: "Haircut & beard trim",
-                     description:
-                        "Complete grooming package - haircut plus beard styling.",
-                     footer: "40 mins",
-                  },
-                  {
-                     title: "Buzz cut",
-                     description:
-                        "Clean, even buzz cut to your preferred length.",
-                     footer: "20 mins",
-                  },
-                  {
-                     title: "Beard trim",
-                     description: "Precision beard shaping and trimming.",
-                     footer: "20 mins",
-                  },
-               ],
-            },
-         ],
+      // === APPLY COLORS (light mode only — dark mode handled by CSS) ===
+      // Colors from config are applied to [data-theme="light"] via CSS variables in :root.
+      // Do NOT set inline styles here as they override dark mode selectors.
 
-         locationData: {
-            name: "Skilled Cutz Barbers",
-            address: "37 7th Ave",
-            city: "New York, New York 10011",
-            lat: 40.7376696,
-            lng: -74.0001045,
-            phone: "(212) 981-9200",
-            email: "skilledcutzbarbers@gmail.com",
-            googleMapsUrl:
-               "https://www.google.com/maps/dir/?api=1&destination=40.7376696,-74.0001045",
-            hours: [
-               { day: "Monday", open: "8:40 am", close: "7:00 pm" },
-               { day: "Tuesday", open: "8:40 am", close: "7:00 pm" },
-               { day: "Wednesday", open: "8:40 am", close: "7:00 pm" },
-               { day: "Thursday", open: "8:40 am", close: "7:00 pm" },
-               { day: "Friday", open: "8:40 am", close: "7:00 pm" },
-               { day: "Saturday", open: "8:40 am", close: "6:00 pm" },
-               { day: "Sunday", open: "9:40 am", close: "6:00 pm" },
-            ],
-         },
-      };
+      // === APPLY FONTS ===
+      if (C.fonts) {
+         document.documentElement.style.setProperty("--font-heading", `"${C.fonts.heading}", serif`);
+         document.documentElement.style.setProperty("--font-body", `"${C.fonts.body}", sans-serif`);
+         const fontLink = document.getElementById("google-fonts");
+         if (fontLink && C.fonts.googleUrl) fontLink.href = C.fonts.googleUrl;
+      }
 
       // === UTILITIES ===
-      const utils = {
-         trapFocus(container) {
-            const focusableSelectors = [
-               "a[href]",
-               "area[href]",
-               "select:not([disabled])",
-               "textarea:not([disabled])",
-               "button:not([disabled])",
-               "iframe",
-               "object",
-               "embed",
-               "input:not([disabled])",
-               '[tabindex]:not([tabindex="-1"])',
-               "[contenteditable]",
-            ];
-            const focusableElements = container.querySelectorAll(
-               focusableSelectors.join(","),
-            );
-            if (!container || focusableElements.length === 0) return;
-
-            const firstFocusable = focusableElements[0];
-            const lastFocusable =
-               focusableElements[focusableElements.length - 1];
-
-            if (!container.hasAttribute("data-focus-trap")) {
-               container.setAttribute("data-focus-trap", "true");
-               container.addEventListener("keydown", (e) => {
-                  if (e.key !== "Tab") return;
-                  if (e.shiftKey) {
-                     if (document.activeElement === firstFocusable) {
-                        e.preventDefault();
-                        lastFocusable.focus();
-                     }
-                  } else {
-                     if (document.activeElement === lastFocusable) {
-                        e.preventDefault();
-                        firstFocusable.focus();
-                     }
-                  }
-               });
-            }
-         },
-
-         closeNav() {
-            if (elements.navLinks)
-               elements.navLinks.classList.remove("nav-open");
-            if (elements.hamburger) {
-               elements.hamburger.classList.remove("open");
-               elements.hamburger.setAttribute("aria-expanded", false);
-            }
-         },
-
-         getHolidayMessage() {
-            const now = new Date();
-            const month = now.getMonth() + 1;
-            const day = now.getDate();
-            if ((month === 11 && day >= 22) || (month === 12 && day <= 1))
-               return "Happy Thanksgiving! 🦃";
-            if (month === 12 && day >= 20) return "Happy Holidays! 🎄";
-            if (month === 1 && day <= 2) return "Happy New Year! 🎊";
-            return "We're taking a break! 🌴";
-         },
-
-         setCopyrightYear() {
-            if (elements.copyrightP) {
-               elements.copyrightP.textContent = `© ${new Date().getFullYear()} Skilled Cutz Barbers. All rights reserved.`;
-            }
-         },
+      const closeNav = () => {
+         el.navLinks?.classList.remove("nav-open");
+         el.hamburger?.classList.remove("open");
+         el.hamburger?.setAttribute("aria-expanded", "false");
       };
 
-      // === MODULES ===
-      const navigation = {
-         init() {
-            this.setupEventListeners();
-            this.setupScrollSpy();
-         },
+      const track = (event) => { if (typeof fathom !== "undefined") fathom.trackEvent(event); };
 
-         setupScrollSpy() {
-            const sections = document.querySelectorAll('section[id], header[id]');
-            const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+      // === NAVIGATION ===
+      el.hamburger.addEventListener("click", () => {
+         const isOpen = el.navLinks.classList.toggle("nav-open");
+         el.hamburger.classList.toggle("open");
+         el.hamburger.setAttribute("aria-expanded", isOpen);
+      });
 
-            const observer = new IntersectionObserver((entries) => {
-               entries.forEach(entry => {
-                  if (entry.isIntersecting) {
-                     navLinks.forEach(link => {
-                        link.classList.remove('active');
-                        if (link.getAttribute('href') === `#${entry.target.id}`) {
-                           link.classList.add('active');
-                        }
-                     });
-                  }
-               });
-            }, { threshold: 0.2, rootMargin: '-80px 0px -60% 0px' });
+      document.querySelectorAll('a[href^="#"]').forEach((a) => {
+         a.addEventListener("click", function (e) {
+            e.preventDefault();
+            const href = this.getAttribute("href");
+            if (href === "#home") window.scrollTo({ top: 0, behavior: "smooth" });
+            else document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+            setTimeout(closeNav, 500);
+         });
+      });
 
-            sections.forEach(section => observer.observe(section));
-         },
+      document.addEventListener("click", (e) => {
+         if (!el.navLinks.contains(e.target) && !el.hamburger.contains(e.target)) closeNav();
+      });
+      document.addEventListener("keydown", (e) => {
+         if (e.key === "Escape" && el.navLinks.classList.contains("nav-open")) { closeNav(); el.hamburger.focus(); }
+      });
 
-         setupEventListeners() {
-            elements.hamburger.addEventListener("click", () => {
-               const isOpen = elements.navLinks.classList.toggle("nav-open");
-               elements.hamburger.classList.toggle("open");
-               elements.hamburger.setAttribute("aria-expanded", isOpen);
-
-               if (isOpen && window.innerWidth < 768) {
-                  setTimeout(() => {
-                     utils.trapFocus(elements.navLinks);
-                     elements.navLinks.querySelector("a")?.focus();
-                  }, 10);
-               }
-            });
-
-            document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-               anchor.addEventListener("click", function (e) {
-                  e.preventDefault();
-                  const href = this.getAttribute("href");
-                  if (href === "#home") {
-                     window.scrollTo({ top: 0, behavior: "smooth" });
-                     setTimeout(utils.closeNav, 500);
-                     return;
-                  }
-                  const target = document.querySelector(href);
-                  if (target) {
-                     target.scrollIntoView({ behavior: "smooth" });
-                     setTimeout(utils.closeNav, 500);
-                  }
-               });
-            });
-
-            document.addEventListener("click", (e) => {
-               const isClickInside =
-                  (elements.navLinks && elements.navLinks.contains(e.target)) ||
-                  (elements.hamburger &&
-                     elements.hamburger.contains(e.target)) ||
-                  (elements.navLogoLink &&
-                     elements.navLogoLink.contains(e.target));
-               if (!isClickInside) utils.closeNav();
-            });
-
-            document.addEventListener("keydown", (e) => {
-               if (
-                  e.key === "Escape" &&
-                  elements.navLinks.classList.contains("nav-open")
-               ) {
-                  utils.closeNav();
-                  elements.hamburger.focus();
-               }
-            });
-         },
+      // === THEME ===
+      const setTheme = (t) => {
+         document.documentElement.setAttribute("data-theme", t);
+         const icon = el.darkModeToggle?.querySelector(".material-symbols-rounded");
+         if (icon) icon.textContent = t === "dark" ? "light_mode" : "dark_mode";
       };
+      const saved = localStorage.getItem("theme");
+      setTheme(saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+      el.darkModeToggle?.addEventListener("click", () => {
+         const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+         setTheme(next);
+         localStorage.setItem("theme", next);
+         closeNav();
+      });
 
-      const theme = {
-         init() {
-            const savedTheme = localStorage.getItem("theme");
-            const systemPrefersDark = window.matchMedia(
-               "(prefers-color-scheme: dark)",
-            ).matches;
-            const theme = savedTheme || (systemPrefersDark ? "dark" : "light");
-            this.setTheme(theme);
+      // === RENDER SERVICES ===
+      if (el.menuSections && C.services) {
+         const cat = document.createElement("div");
+         cat.className = "menu-category";
+         cat.innerHTML = "<h3>Services</h3>";
+         const grid = document.createElement("div");
+         grid.className = "category-items-grid";
+         C.services.forEach((s) => {
+            const card = document.createElement("div");
+            card.className = "menu-item-text";
+            card.innerHTML = `<h4>${s.title}</h4><p class="item-description">${s.description}</p><p class="item-meta"><strong>${s.price}</strong> · ${s.duration}</p>`;
+            grid.appendChild(card);
+         });
+         cat.appendChild(grid);
+         el.menuSections.appendChild(cat);
+      }
 
-            elements.darkModeToggle?.addEventListener("click", () => {
-               const currentTheme =
-                  document.documentElement.getAttribute("data-theme");
-               const newTheme = currentTheme === "dark" ? "light" : "dark";
-               this.setTheme(newTheme);
-               localStorage.setItem("theme", newTheme);
-               utils.closeNav();
-            });
-         },
+      // === RENDER GALLERY ===
+      if (el.galleryGrid && C.gallery) {
+         el.galleryGrid.innerHTML = "";
+         C.gallery.forEach((img) => {
+            const spanClass = img.span === "tall" ? " gallery-item--tall" : img.span === "wide" ? " gallery-item--wide" : "";
+            const div = document.createElement("div");
+            div.className = `gallery-item${spanClass} parallax-img`;
+            div.innerHTML = `<img src="${img.md}" srcset="${img.sm} 400w, ${img.md} 800w, ${img.full} 1200w" sizes="${img.span === 'wide' ? '(max-width:767px) 100vw, 66vw' : '(max-width:767px) 50vw, 33vw'}" alt="${img.alt}" loading="lazy" width="800" height="533" />`;
+            el.galleryGrid.appendChild(div);
+         });
+      }
 
-         setTheme(theme) {
-            document.documentElement.setAttribute("data-theme", theme);
-            this.updateThemeIcon(theme === "dark");
-         },
+      // === RENDER CREDIBILITY ===
+      if (el.credGrid && C.credibility) {
+         el.credGrid.innerHTML = "";
+         C.credibility.forEach((b) => {
+            const tag = b.url ? "a" : "div";
+            const node = document.createElement(tag);
+            node.className = "cred-badge";
+            if (b.url) { node.href = b.url; node.target = "_blank"; node.rel = "noopener noreferrer"; }
+            node.innerHTML = `<i class="${b.icon}"></i><div><strong>${b.title}</strong><span>${b.subtitle}</span></div>`;
+            el.credGrid.appendChild(node);
+         });
+      }
 
-         updateThemeIcon(isDark) {
-            if (!elements.darkModeToggle) return;
-            const icon = elements.darkModeToggle.querySelector(
-               ".material-symbols-rounded",
-            );
-            if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
-         },
-      };
+      // === RENDER ABOUT ===
+      if (el.aboutSection && C.about) {
+         el.aboutSection.innerHTML = "";
+         C.about.forEach((p) => {
+            const para = document.createElement("p");
+            para.className = "text-narrow";
+            para.innerHTML = p;
+            el.aboutSection.appendChild(para);
+         });
+      }
 
-      const menu = {
-         render() {
-            if (!elements.menuSections || !elements.menuTemplate) return;
-            elements.menuSections.innerHTML = "";
-
-            data.menuData.forEach((categoryData) => {
-               const categoryDiv = document.createElement("div");
-               categoryDiv.className = "menu-category";
-
-               const categoryTitle = document.createElement("h3");
-               categoryTitle.textContent = categoryData.category;
-               categoryDiv.appendChild(categoryTitle);
-
-               const itemsGrid = document.createElement("div");
-               itemsGrid.className = "category-items-grid";
-
-               categoryData.items.forEach((item) => {
-                  if (item.image) {
-                     const clone =
-                        elements.menuTemplate.content.cloneNode(true);
-                     const img = clone.querySelector("img");
-                     const title = clone.querySelector("h3");
-                     const description = clone.querySelector("p");
-                     const footer = clone.querySelector(".card-footer");
-
-                     if (img) img.src = item.image;
-                     if (img) img.alt = item.alt || item.title;
-                     if (title) title.textContent = item.title;
-                     if (description)
-                        description.textContent = item.description;
-                     if (footer) footer.textContent = item.footer || "";
-
-                     if (item.photoCredit) {
-                        const creditP = document.createElement("p");
-                        creditP.className = "photo-credit";
-                        creditP.textContent = "Photo by ";
-                        const link = document.createElement("a");
-                        link.href = item.photoCredit.photographerUrl || "#";
-                        link.target = "_blank";
-                        link.rel = "noopener noreferrer";
-                        link.setAttribute(
-                           "aria-label",
-                           `Photo credit: ${item.photoCredit.photographer} on Unsplash`,
-                        );
-                        link.textContent = item.photoCredit.photographer;
-                        creditP.appendChild(link);
-                        clone.querySelector("p").after(creditP);
-                     }
-
-                     itemsGrid.appendChild(clone);
-                  } else {
-                     const textItemDiv = document.createElement("div");
-                     textItemDiv.className = "menu-item-text";
-
-                     const titleSpan = document.createElement("h4");
-                     titleSpan.textContent = item.title;
-                     textItemDiv.appendChild(titleSpan);
-
-                     if (item.description) {
-                        const descriptionP = document.createElement("p");
-                        descriptionP.className = "item-description";
-                        descriptionP.textContent = item.description;
-                        textItemDiv.appendChild(descriptionP);
-                     }
-
-                     itemsGrid.appendChild(textItemDiv);
-                  }
-               });
-               categoryDiv.appendChild(itemsGrid);
-               elements.menuSections.appendChild(categoryDiv);
-            });
-         },
-      };
-
-      const location = {
-         render() {
-            if (!elements.locationList) return;
-            elements.locationList.innerHTML = "";
-
-            const loc = data.locationData;
-            const locationDiv = document.createElement("div");
-            locationDiv.className = "location-item";
-
-            locationDiv.innerHTML = `
+      // === RENDER LOCATION ===
+      if (el.locationList) {
+         const loc = C.location;
+         el.locationList.innerHTML = `
+            <div class="location-item">
                <div class="location-header">
-                  <h3>${loc.name}</h3>
-                  <p>${loc.address}<br>${loc.city}</p>
+                  <h3>${C.brand.name}</h3>
+                  <p>${loc.address}<br>${loc.city}, ${loc.state} ${loc.zip}</p>
                </div>
                <div class="location-content">
                   <div class="location-details">
@@ -363,40 +150,61 @@
                         ${loc.hours.map((h) => `<p><strong>${h.day}:</strong> ${h.open} - ${h.close}</p>`).join("")}
                      </div>
                   </div>
-                  <div id="map" style="height: 350px; border-radius: 8px;"></div>
+                  <div id="map" style="height:350px;border-radius:8px;"></div>
                </div>
-            `;
+            </div>`;
+         if (typeof L !== "undefined") {
+            const map = L.map("map", { zoomControl: false }).setView([loc.lat, loc.lng], 15);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap contributors" }).addTo(map);
+            const marker = L.marker([loc.lat, loc.lng]).addTo(map);
+            marker.bindPopup(`<b>${C.brand.name}</b><br>${loc.address}<br><a href="${loc.googleMapsUrl}" target="_blank" rel="noopener noreferrer">Get Directions</a>`);
+            marker.on("click", () => window.open(loc.googleMapsUrl, "_blank"));
+         }
+      }
 
-            elements.locationList.appendChild(locationDiv);
+      // === COPYRIGHT ===
+      if (el.copyrightP) el.copyrightP.textContent = `© ${new Date().getFullYear()} ${C.brand.name}. All rights reserved.`;
 
-            // Initialize Leaflet map
-            const mapElement = document.getElementById('map');
-            if (mapElement && typeof L !== 'undefined') {
-               const map = L.map('map', { zoomControl: false }).setView([loc.lat, loc.lng], 15);
-               
-               L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                  attribution: '© OpenStreetMap contributors'
-               }).addTo(map);
-
-               const marker = L.marker([loc.lat, loc.lng]).addTo(map);
-               marker.bindPopup(`<b>${loc.name}</b><br>${loc.address}<br><a href="${loc.googleMapsUrl}" target="_blank" rel="noopener noreferrer">Get Directions</a>`);
-               
-               marker.on('click', () => {
-                  window.open(loc.googleMapsUrl, '_blank');
-               });
+      // Scroll spy (after content renders so sections have height)
+      const scrollSections = document.querySelectorAll("section[id], header[id]");
+      const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
+      const scrollObserver = new IntersectionObserver((entries) => {
+         entries.forEach(entry => {
+            if (entry.isIntersecting) {
+               navAnchors.forEach(link => link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`));
             }
-         },
-      };
+         });
+      }, { threshold: 0.15, rootMargin: "-80px 0px -50% 0px" });
+      scrollSections.forEach(s => scrollObserver.observe(s));
 
-      // === INITIALIZATION ===
-      const init = () => {
-         utils.setCopyrightYear();
-         theme.init();
-         navigation.init();
-         menu.render();
-         location.render();
-      };
+      // === SCROLL EFFECTS ===
+      // Parallax
+      const parallaxItems = document.querySelectorAll(".parallax-img");
+      if (parallaxItems.length) {
+         let ticking = false;
+         window.addEventListener("scroll", () => {
+            if (!ticking) {
+               requestAnimationFrame(() => {
+                  parallaxItems.forEach((item) => {
+                     const rect = item.getBoundingClientRect();
+                     if (rect.top < window.innerHeight && rect.bottom > 0) {
+                        const offset = (rect.top - window.innerHeight / 2) * 0.08;
+                        item.querySelector("img").style.transform = `translateY(${offset}px) scale(1.05)`;
+                     }
+                  });
+                  ticking = false;
+               });
+               ticking = true;
+            }
+         });
+      }
 
-      init();
+      // Sticky mobile CTA
+      if (el.stickyMobileCta) {
+         const hero = document.querySelector(".hero");
+         new IntersectionObserver(([entry]) => {
+            el.stickyMobileCta.classList.toggle("visible", !entry.isIntersecting);
+         }, { threshold: 0 }).observe(hero);
+      }
    });
 })();

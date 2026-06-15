@@ -30,8 +30,10 @@ fi
 
 if command -v terser &> /dev/null; then
   terser "$SITE_DIR/script.js" --compress --mangle --output "$MIN_DIR/script.js" || cp "$SITE_DIR/script.js" "$MIN_DIR/script.js"
+  terser "$SITE_DIR/config.js" --compress --output "$MIN_DIR/config.js" || cp "$SITE_DIR/config.js" "$MIN_DIR/config.js"
 else
   cp "$SITE_DIR/script.js" "$MIN_DIR/script.js"
+  cp "$SITE_DIR/config.js" "$MIN_DIR/config.js"
 fi
 
 echo "📁 Copying assets..."
